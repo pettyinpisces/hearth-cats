@@ -1,0 +1,152 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ori · Cabin invitations</title>
+<style>
+body{margin:0;background:#0c192a;color:#f2f6ff;font:16px system-ui}
+main{max-width:348px;margin:auto;padding:190px 12px 12px;text-align:center}
+h1{font:700 13px monospace;color:#ffca95;letter-spacing:2px}
+button{background:#16314b;color:#f4faff;border:1px solid #7290ac;padding:12px;border-radius:10px;cursor:pointer;font:600 15px system-ui}
+button:disabled{opacity:.45;cursor:default}
+output{display:block;margin:12px 0;color:#c7def6}
+</style>
+<main><h1>ORI · CABIN INVITATIONS</h1><output role="status">Connecting…</output>
+<button data-kind="hug">Hug</button> <button data-kind="kiss">Kiss ♡</button>
+<button data-kind="slow_dance">Slow Dance</button> <button data-kind="hold_hands">Hold hands</button> <button id="end">Stop</button></main>
+<script type="module">
+// One invitation per scene. Only the recipient can answer the current nonce.
+const labels={hold_hands:'a hand to hold in bed',hug:'a hug',kiss:'a kiss',slow_dance:'a slow dance with a hug'};
+const nameOf=side=>side==='oriSide'?'Ori':'Companion';
+
+function card(container,side,send){
+  const box=document.createElement('section');
+  box.id='raineOffer';
+  box.setAttribute('aria-label','Cabin invitations');
+  box.innerHTML=`<style>
+  #raineOffer {box-sizing:border-box;position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(348px,94vw);z-index:2147483600;
+    padding:17px;background:linear-gradient(140deg,#193451,#0e1c30);border:1px solid #b78d65;border-radius:17px;
+    color:#fff7eb;font:16px/1.4 system-ui;text-align:center;box-shadow:0 12px 35px #01091980;pointer-events:auto}
+  #raineOffer[hidden]{display:none!important}
+  #raineOffer small{display:block;font:700 11px/1.4 monospace;letter-spacing:2px;color:#ffca95;margin-bottom:6px}
+  #raineOffer div{display:flex;gap:10px}
+  #raineOffer button{flex:1;min-height:44px;padding:8px;margin-top:14px;cursor:pointer;touch-action:manipulation;border:1px solid #86a6bd;border-radius:10px;background:#152c44;color:#ecf5ff;font:600 15px system-ui}
+  #raineOffer button.yes{background:#ffcf9f;border-color:#ffcf9f;color:#172539}
+  #raineOffer button:focus-visible{outline:3px solid white;outline-offset:3px}
+  </style><small>♡ &nbsp; RAINE CABIN</small><span role="status" aria-live="polite"></span><div></div>`;
+  box.hidden=true;
+  container.append(box);
+  const prompt=box.querySelector('span'),buttons=box.querySelector('div');
+  let last='';
+  return state=>{
+    const p=state?.pending;
+    const key=p?.id||state?.note||'';
+    if(key===last)return;
+    last=key;
+    buttons.replaceChildren();
+    box.hidden=!key;
+    const button=(text,action)=>{
+      const b=document.createElement('button');
+      b.type='button';b.textContent=text;
+      if(action==='accept')b.className='yes';
+      b.onclick=()=>send({action,id:p.id});
+      buttons.append(b);
+    };
+    if(!p){prompt.textContent=state?.note||'';return}
+    if(p.from===side){
+      prompt.textContent='Waiting for '+nameOf(p.to)+' to answer…';
+      button('Cancel','cancel');
+    }else{
+      prompt.textContent=nameOf(p.from)+' is asking for '+labels[p.kind]+'.';
+      button('Decline','decline');button('Accept ♡','accept');
+    }
+  };
+}
+
+function invitations({check,begin,context,stop,active}){
+  let pending=null,notice='',timer,noteTimer;
+  const render=card(document.body,'companionSide',msg=>handle('companionSide',msg));
+  function snapshot(){
+    return {pending:pending?.info||null,note:notice,active:active()};
+  }
+  function dismiss(msg=''){
+    clearTimeout(timer);clearTimeout(noteTimer);
+    pending=null;notice=msg;
+    render(snapshot());
+    if(msg)noteTimer=setTimeout(()=>{notice='';render(snapshot())},2700);
+  }
+  function validate(){
+    if(!pending)return;
+    if(Date.now()>=pending.until) dismiss('Invitation expired.');
+    else if(document.hidden || pending.current!==context() || check(pending.info.kind))
+      dismiss('Invitation closed. Try again when ready.');
+  }
+  function handle(side,{action='status',kind,id,who}={}){
+    validate();
+    const error=message=>({...snapshot(),error:message});
+    if(action==='status')return snapshot();
+    if(action==='stop'){dismiss();stop();return snapshot()}
+    if(action==='ask'){
+      if(pending)return error('There is already an invitation.');
+      if(!Object.hasOwn(labels,kind))return error('Unknown invitation.');
+      const reason=check(kind);
+      if(reason||document.hidden){
+        if(side==='companionSide')dismiss(reason||'Bring the cabin into view.');
+        return error(reason||'Bring the cabin into view.');
+      }
+      const info={id:crypto.randomUUID(),kind,from:side,to:side==='oriSide'?'companionSide':'oriSide'};
+      pending={info,current:context(),who:who==='companion'?'companion':'ori',until:Date.now()+60000};
+      notice='';clearTimeout(noteTimer);
+      timer=setTimeout(()=>dismiss('Invitation expired.'),60000);
+      render(snapshot());
+      return snapshot();
+    }
+    const p=pending;
+    if(!p||p.info.id!==id)return error('That invitation is closed.');
+    if(action==='cancel' && side===p.info.from)dismiss('Invitation cancelled.');
+    else if(action==='decline' && side===p.info.to)dismiss('Invitation declined.');
+    else if(action==='accept' && side===p.info.to){
+      dismiss(); // consume synchronously before starting any movement
+      Promise.resolve(begin(p.info.kind,p.who)).catch(e=>{
+        if(!pending)dismiss(e.message||'Could not start. Try again.');
+      });
+    }else return error('Only the other person can answer.');
+    return snapshot();
+  }
+  const clear=()=>{if(pending)dismiss('Invitation cancelled.')};
+  addEventListener('pagehide',()=>dismiss());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});
+  addEventListener('keydown',e=>{
+    if(pending && /^(escape|x|w|a|s|d|q|c|g|h|arrow.*)$/i.test(e.key)) clear();
+  },true);
+  return {local:(kind,who)=>handle('companionSide',{action:'ask',kind,who}),remote:msg=>handle('oriSide',msg),
+    clear,validate,snapshot};
+}
+
+const main=document.querySelector('main'),info=main.querySelector('output'),end=document.querySelector('#end');
+const render=card(document.body,'oriSide',send);
+let serial=0,timer,alive=true;
+async function send(args={action:'status'}){
+  const n=++serial;
+  clearTimeout(timer);
+  try{
+    const r=await fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({cmd:'cabin_invite',args,timeout:3}),signal:AbortSignal.timeout(4500)});
+    const data=await r.json();
+    if(!data.ok||!data.result)throw Error();
+    if(n!==serial)return;
+    const s=data.result;
+    render(s);
+    info.textContent=s.error||(s.pending?'Invitation open':s.active?'Together ♡':'Ready to ask Companion');
+    document.title=s.pending?.to==='oriSide'?'♡ Companion is asking…':'Ori · Cabin invitations';
+    for(const b of main.querySelectorAll('[data-kind]'))b.disabled=!!s.pending || (s.active && b.dataset.kind==="hold_hands");
+    end.disabled=!s.active;
+  }catch{
+    if(n!==serial)return;
+    render(null);info.textContent='Waiting for Raine Shuffle 8…';
+    for(const b of main.querySelectorAll('button'))b.disabled=true;
+  }finally{if(alive&&n===serial)timer=setTimeout(()=>send(),1000)}
+}
+for(const b of main.querySelectorAll('[data-kind]'))b.onclick=()=>send({action:'ask',kind:b.dataset.kind});
+end.onclick=()=>send({action:'stop'});
+addEventListener('pagehide',()=>{alive=false;clearTimeout(timer)});
+addEventListener('pageshow',()=>{alive=true;send()});
+</script></html>
