@@ -4,12 +4,16 @@ A pair of add-ons by Leo Raine for [Zack Brooks’s Ori-Sim](https://github.com/
 
 | Edition | Pick this for | Files |
 | --- | --- | --- |
-| **Cabin Together** · Ori-Sim 1.0.2 | Two lap cats, dock seats, holidays, photos and invitations | [Cabin-Together.html](Cabin-Together.html) and [Invitations.html](Invitations.html) |
+| **Cabin Together** · Ori-Sim 1.0.2 | Five baby skunks, two lap cats, photos, video, dock seats and invitations | [Cabin-Together.html](Cabin-Together.html) and [Invitations.html](Invitations.html) |
 | **Hearth Cats Classic** · Ori-Sim 1.0.1 | Design your own household of one or two cats | [Hearth-Cats.html](Hearth-Cats.html) |
 
 ## Cabin Together
 
-Nutmeg is a little calico. Boots is a big tabby in white socks. They share a warm spot by the fire until you offer them something better.
+Nutmeg is a little calico. Boots is a big tabby in white socks. They share a warm spot by the fire until you offer them something better. Out on the porch, five baby skunks have come to introduce themselves.
+
+![Five skunk kits facing Nutmeg and Boots at the cabin steps](Five-Kits.jpg)
+
+Already have Cabin Together? The skunks and video recorder are in the updated installer. Build from a fresh copy of Ori-Sim 1.0.2 and keep your current cabin intact.
 
 ### Install in a separate folder
 
@@ -19,7 +23,7 @@ Nutmeg is a little calico. Boots is a big tabby in white socks. They share a war
 4. [Start Ori-Sim](https://github.com/zackbrooks84/ori-sim/blob/59852bc95b148eb2e9041a7c0b42764652080561/README.md) and wait for the cabin to finish loading. Show a companion. For shared gestures, switch off both Autonomy controls.
 5. In a second window, copy the running cabin address and replace **sim.html** and any query string with **Invitations.html**. For the default port, try [the invitation window](http://127.0.0.1:8772/Invitations.html). Keep the cabin visible beside it. Only one game window should be connected to that server.
 
-To undo the add-on, close the game, restore the original **sim.html** and remove **Invitations.html**. Browser preferences and saved photos stay where you put them.
+To undo the add-on, close the game, restore the original **sim.html** and remove **Invitations.html**. Browser preferences, saved photos and clips stay where you put them.
 
 ### Invitations and consent
 
@@ -41,9 +45,26 @@ The cabin window speaks for **Companion**. The invitation window speaks for **Or
 | **Photo / Selfie** | Save the scene without controls or frame both faces. The browser downloads the picture unless you choose an album in a supported browser. |
 | **J / K** | Select Companion for solo or duet dancing. Use X or Escape to stop. |
 
+### Meet the five kits
+
+- Walk outside and choose **Follow me** to lead a little parade around the yard. **Go play** sends them back to the porch.
+- **Meet cats** brings Nutmeg and Boots to the steps. Watch for tiny front-paw stomps. The kits only spray when you press **SPRAY**.
+- **All five** gathers the family. Tap **Kit cam** to cycle through close-ups and **Back to me** to return to your view.
+- Turn on cabin audio and **Noises** to hear squeaks, sniffs and stomps up close. Try **Squeak!** for a sound check.
+
+### Record a clip
+
+1. Pick **Portrait** (9 × 16) or **Landscape** (16 × 9), then **10 sec** or **15 sec**. Use **Frame shot** to check the crop. **Sound** includes cabin audio when available. The recorder captures the scene without the controls, desktop or microphone.
+2. Press **Record** and keep the game visible through the three-second countdown and recording. For a first clip, try a lap of the yard with **Follow me**.
+3. The clip saves automatically. **Replay** shows the latest take and **Save again** saves another copy. Look in your browser’s download folder unless you’ve selected an album in a supported browser.
+
+**For the great escape**, agree on the shot first. **Set up shot** moves both avatars and the camera without an invitation. Show the companion, turn off both Autonomy controls and finish any shared activity. Start with both characters standing still and empty-handed. Press **Set up shot**, then **Record**. Once the countdown ends, tap **SPRAY** and watch both of you run.
+
+Recording needs a desktop browser with canvas capture and MediaRecorder. The recorder prefers MP4 and can fall back to WebM. Available formats and smoothness depend on the browser and device.
+
 ### Check the build
 
-Run `node check-together.cjs /path/to/ori-sim/sim/sim.html` with Node 20+ against the unmodified file. The script checks the source version, rejects modified inputs, parses the generated modules and exercises invitations from both sides. It only reads files. For a visual check, try both sets of seats, decline a hand-hold, then accept a fresh request and let go.
+Run `node check-together.cjs /path/to/ori-sim/sim/sim.html` with Node 20+ against the unmodified file. The script checks the source version, rejects modified inputs, parses the generated modules, checks the kit sound controls and recorder, and exercises invitations from both sides. It only reads files. For a visual check, try both sets of seats, decline a hand-hold, then accept a fresh request and let go.
 
 The cabin, rendering and original hand animation come from Zack Brooks’s Ori-Sim. The installer includes the adapted hand animation with invitation and release controls. See [LICENSE](LICENSE) and [Ori-Sim’s MIT notice](ORI-SIM-LICENSE.txt).
 

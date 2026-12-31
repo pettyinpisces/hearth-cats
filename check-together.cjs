@@ -24,6 +24,21 @@ async function check(){
     assert(page.includes('hold_hands') && page.includes('slow_dance'));
   }
   for(const marker of ['dockEdge: true','data-cat="laps"','data-nye','data-fir','data-look="pine"','function ornament(','allowed:holdingHands','acceptedHug','kissFrame','TAKE THE MARSHMALLOW'])assert(game.includes(marker),marker);
+  for (const [group, names] of Object.entries({
+    kit: ['follow','play','cats','photo','cam','back','sound','peep','ready','spray'],
+    film: ['portrait','landscape','10','15','preview','sound','record','review','save']
+  })) {
+    for (const name of names) assert(game.includes(`data-${group}="${name}"`), name);
+  }
+  const recorder = game.slice(game.indexOf('function filmCabin('),game.indexOf('function kitSound('));
+  assert(recorder.includes('captureStream(') && recorder.includes('MediaRecorder'));
+  assert(!/getDisplayMedia|getUserMedia|\/api\/cabin-footage|\/Users\//.test(game));
+  const soundCode = game.slice(game.indexOf('function kitSound('),game.indexOf('function makeSkunks('));
+  const play = vm.runInNewContext(soundCode+'\nkitSound',{});
+  const audio = {on:true,ctx:{state:'running'},nodes:{noise:{},out:{}}};
+  for (const [amb,distance] of [[null,0],[{...audio,on:false},2],[{...audio,ctx:{state:'suspended'}},2],[audio,24]]) {
+    assert.equal(play(amb,'peep',0,distance,0),false);
+  }
   // Exercise the installed invitation logic without a browser or live bridge.
   const inviteCode = game.slice(game.indexOf('const {invitations}=') ,game.indexOf('const acceptedHug='));
   assert(inviteCode.includes('function invitations('));
@@ -55,7 +70,7 @@ async function check(){
   identity={};
   assert(remote('accept',swapped.id).error);
   assert.equal(starts,8);
-  console.log('Passed version, syntax, feature and two-way invitation checks.');
+  console.log('Passed version, syntax, kit, recorder and two-way invitation checks.');
   return game;
 }
 check().catch(err=>{console.error(err);process.exitCode=1});
