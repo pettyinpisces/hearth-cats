@@ -25,11 +25,35 @@ async function check(){
   }
   for(const marker of ['dockEdge: true','data-cat="laps"','data-nye','data-fir','data-look="pine"','function ornament(','allowed:holdingHands','acceptedHug','kissFrame','TAKE THE MARSHMALLOW'])assert(game.includes(marker),marker);
   for (const [group, names] of Object.entries({
+    rac: ['care','apples','pester','play','photo','family','baby','back'],
+    sling: ['yard','close','pair'],
+    view: ['screen','wide','us'],
     kit: ['follow','play','cats','photo','cam','back','sound','peep','ready','spray'],
     film: ['portrait','landscape','10','15','preview','sound','record','review','save']
   })) {
     for (const name of names) assert(game.includes(`data-${group}="${name}"`), name);
   }
+  for(const marker of ['function patrolYard(', 'function raccoonFamily(', 'function hangHammock(', 'function createToast(', 'function starlight(', 'raine-lower-contrast', 'URL.revokeObjectURL(url)'])assert(game.includes(marker),marker);
+  const app=game.slice(game.indexOf('  function newYearClock('),game.indexOf("  const handsBtn=document.getElementById('askHands')"));
+  const buttons={}, events=[];
+  let now=new Date(2026,11,31,23,59,59,123).getTime(),tick;
+  class TestDate extends Date{static now(){return now}}
+  vm.runInNewContext(app,{Date:TestDate,document:{getElementById:id=>buttons[id]={hidden:true,setAttribute(){}}},
+    addEventListener(){},setInterval:fn=>(tick=fn,1),clearInterval:()=>{tick=null},
+    invites:{local:kind=>{events.push(kind);return {}}}});
+  const {midnightStart:toggle,midnightAsk:ask,midnightClock:clock,midnightPractice:practice}=buttons;
+  toggle.onclick();
+  assert(ask.hidden && clock.textContent==='00:00:01');
+  now+=877;tick();
+  assert.equal(clock.textContent,'Happy 2027!');
+  assert(!ask.hidden && !events.length);
+  now+=60000;tick();assert(clock.hidden && ask.hidden && !events.length);
+  practice.onclick();now+=9999;tick();assert(ask.hidden);
+  now+=1;tick();assert(!ask.hidden && !events.length);
+  ask.onclick();ask.onclick();
+  assert.deepEqual(events,['kiss']);
+  assert(clock.hidden && !tick);
+  toggle.onclick();toggle.onclick();assert(!tick && clock.hidden);
   const recorder = game.slice(game.indexOf('function filmCabin('),game.indexOf('function kitSound('));
   assert(recorder.includes('captureStream(') && recorder.includes('MediaRecorder'));
   assert(!/getDisplayMedia|getUserMedia|\/api\/cabin-footage|\/Users\//.test(game));
@@ -70,7 +94,7 @@ async function check(){
   identity={};
   assert(remote('accept',swapped.id).error);
   assert.equal(starts,8);
-  console.log('Passed version, syntax, kit, recorder and two-way invitation checks.');
+  console.log('Passed version, syntax, yard, theater, holiday, recorder and two-way invitation checks.');
   return game;
 }
 check().catch(err=>{console.error(err);process.exitCode=1});

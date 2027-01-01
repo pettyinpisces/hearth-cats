@@ -4,7 +4,7 @@ A pair of add-ons by Leo Raine for [Zack Brooks’s Ori-Sim](https://github.com/
 
 | Edition | Pick this for | Files |
 | --- | --- | --- |
-| **Cabin Together** · Ori-Sim 1.0.2 | Five baby skunks, two lap cats, photos, video, dock seats and invitations | [Cabin-Together.html](Cabin-Together.html) and [Invitations.html](Invitations.html) |
+| **Cabin Together** · Ori-Sim 1.0.2 | Lap cats, skunks, a raccoon family, hammock, outdoor cinema, New Year’s, invitations and recording | [Cabin-Together.html](Cabin-Together.html) and [Invitations.html](Invitations.html) |
 | **Hearth Cats Classic** · Ori-Sim 1.0.1 | Design your own household of one or two cats | [Hearth-Cats.html](Hearth-Cats.html) |
 
 ## Cabin Together
@@ -13,7 +13,9 @@ Nutmeg is a little calico. Boots is a big tabby in white socks. They share a war
 
 ![Five skunk kits facing Nutmeg and Boots at the cabin steps](Five-Kits.jpg)
 
-Already have Cabin Together? The skunks and video recorder are in the updated installer. Build from a fresh copy of Ori-Sim 1.0.2 and keep your current cabin intact.
+**New in Cabin Together** · Mama Raccoon has three babies and an errand to run. Babysit from the hammock, put on a movie under the stars or ring in the new year with champagne. The lower left controls now have solid backgrounds, larger labels, brighter borders and a visible keyboard focus outline.
+
+Already have a cabin? Build the update from a fresh copy of Ori-Sim 1.0.2 in a separate folder so you can keep your current cabin intact.
 
 ### Install in a separate folder
 
@@ -48,9 +50,30 @@ The cabin window speaks for **Companion**. The invitation window speaks for **Or
 ### Meet the five kits
 
 - Walk outside and choose **Follow me** to lead a little parade around the yard. **Go play** sends them back to the porch.
-- **Meet cats** brings Nutmeg and Boots to the steps. Watch for tiny front-paw stomps. The kits only spray when you press **SPRAY**.
+- **Meet cats** brings Nutmeg and Boots to the steps. Watch for tiny front-paw stomps. The human chase starts only when you press **SPRAY**. Raccoons have their own three-strike rule below.
 - **All five** gathers the family. Tap **Kit cam** to cycle through close-ups and **Back to me** to return to your view.
 - Turn on cabin audio and **Noises** to hear squeaks, sniffs and stomps up close. Try **Squeak!** for a sound check.
+
+### Meet Mama and the apple thieves
+
+- Use **Den cam** for the whole family or **Baby cam** for one pair of grabby paws at a time. Mama walks between lookout spots and pauses to watch her little ones. **Family photo** gathers them. **Free play** lets them roam again.
+- Choose **Babysit** in the yard. Mama brings the three babies over, waves and heads off. **Call Mama** brings her back to collect them.
+- Try **Apple heist** or **Bug skunks**. The kits give two warnings. On the third visit the raccoons get sprayed, scatter and eventually sneak back. It can happen during free play too. This chase leaves the people in place.
+
+### A hammock and a movie under the stars
+
+1. Show a companion, set down anything you’re carrying and finish any shared gesture. Agree before sitting down together. **Sit together · Hammock** and **Movie night** can move both avatars without an invitation.
+2. Choose **Sit together · Hammock** to watch the yard. Use **Yard**, **Watch** or **Us** to frame the scene. **Movie night** also seats the pair if needed and changes the sky to night.
+3. In **Starlight Cinema**, choose **Choose video** and pick a local video your browser can play, such as an H.264 MP4 or WebM. Press **Play**. Try **Wide**, **Us** or **Screen**. Use **Show Panels** to bring back hidden controls.
+4. **Pack up theater** stops the video, releases the local file and restores the previous sky if it’s still night. **Stand up together** leaves the hammock.
+
+The player uses a temporary browser URL for your file. It doesn’t upload it or stream it to the invitation window. Photos and clips can still capture what’s on the screen.
+
+### New Year’s Eve
+
+- Try the **2027** hats in Wardrobe. Under **Midnight Toast**, use **Table view** for a close-up and **Cheers!** to clink the two champagne flutes. **Back** returns to the previous view.
+- In the dance panel, choose **NYE countdown** for January 1 at midnight on the cabin computer’s local clock. **Practice · 10s** lets you try it any day. Use **Close clock** to cancel.
+- At zero, **Invite a midnight kiss** appears for a minute. The clock does nothing on your behalf. One person has to ask and the other has to accept. Stand together in an open area or ask during a slow dance with time to spare. The regular **Kiss** button remains available afterward.
 
 ### Record a clip
 
@@ -64,7 +87,7 @@ Recording needs a desktop browser with canvas capture and MediaRecorder. The rec
 
 ### Check the build
 
-Run `node check-together.cjs /path/to/ori-sim/sim/sim.html` with Node 20+ against the unmodified file. The script checks the source version, rejects modified inputs, parses the generated modules, checks the kit sound controls and recorder, and exercises invitations from both sides. It only reads files. For a visual check, try both sets of seats, decline a hand-hold, then accept a fresh request and let go.
+Run `node check-together.cjs /path/to/ori-sim/sim/sim.html` with Node 20+ against the unmodified file. The script checks the source version, rejects modified inputs, parses the generated modules, checks the yard, theater, kit sound and recorder controls, simulates midnight and a practice countdown, and exercises invitations from both sides. It only reads files. For a visual check, try both sets of seats, decline a hand-hold, then accept a fresh request and let go.
 
 The cabin, rendering and original hand animation come from Zack Brooks’s Ori-Sim. The installer includes the adapted hand animation with invitation and release controls. See [LICENSE](LICENSE) and [Ori-Sim’s MIT notice](ORI-SIM-LICENSE.txt).
 
